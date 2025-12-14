@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Grade Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: #222831;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid #393e46;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00adb5, #a4ebf3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #b0b0b0;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #00adb5;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #393e46;
+            border: 2px solid #454b56;
+            border-radius: 8px;
+            color: #e6e6e6;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: #00adb5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 173, 181, 0.2);
+        }
+
+        input::placeholder {
+            color: #888;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: linear-gradient(90deg, #00adb5, #00969d);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #00969d, #00848a);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 173, 181, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #2d3746;
+            border-radius: 10px;
+            font-size: 18px;
+            color: #e6e6e6;
+            border-left: 4px solid #00adb5;
+            display: none;
+        }
+
+        .result h3 {
+            color: #00adb5;
+            margin-bottom: 10px;
+        }
+
+        .grade-value {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #a4ebf3, #00adb5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+        }
+
+        .note {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888;
+            padding: 10px;
+            background: #2d3746;
+            border-radius: 8px;
+        }
+
+        .graph {
+            margin-top: 25px;
+            padding: 15px;
+            background: #2d3746;
+            border-radius: 10px;
+        }
+
+        .graph-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #00adb5;
+        }
+
+        .graph-bar {
+            height: 20px;
+            background: linear-gradient(to right, #00adb5, #a4ebf3);
+            border-radius: 10px;
+            margin-top: 5px;
+            width: 0;
+            transition: width 1s ease-in-out;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #393e46;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+    <div class="container">
+        <h1>🎓 Dark Grade Predictor</h1>
+        <p class="subtitle">Enter your study hours to predict your exam grade</p>
+
+        <div class="form-group">
+            <label for="hours">Hours Studied:</label>
+            <input type="number" id="hours" placeholder="e.g. 3.5" step="0.1" min="0" max="20">
+        </div>
+
+        <button id="predict-btn">Predict My Grade</button>
+
+        <div class="result" id="result">
+            <h3>Prediction Result</h3>
+            <p>Based on <span id="hours-value">0</span> hours of study:</p>
+            <div class="grade-value" id="grade-value">0%</div>
+            <p id="feedback">You can do better!</p>
+        </div>
+
+        <div class="graph">
+            <div class="graph-title">Study to Grade Ratio</div>
+            <div class="graph-bar" id="graph-bar"></div>
+            <div id="graph-text" style="margin-top: 5px; font-size: 14px;"></div>
+        </div>
+
+        <div class="note">
+            💡 Based on machine learning analysis of study patterns. More hours → higher grades!
+        </div>
+
+        <footer>
+            This is a simulation. Actual results may vary based on multiple factors.
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('predict-btn').addEventListener('click', function() {
+            const hoursInput = document.getElementById('hours');
+            const hours = parseFloat(hoursInput.value);
+
+            if (isNaN(hours) || hours < 0) {
+                alert('Please enter a valid number of hours');
+                return;
+            }
+
+            // Simulate the prediction (in a real app, this would call your Flask backend)
+            const predictedGrade = calculateGrade(hours);
+
+            // Display the result
+            const resultDiv = document.getElementById('result');
+            const gradeValue = document.getElementById('grade-value');
+            const hoursValue = document.getElementById('hours-value');
+            const feedback = document.getElementById('feedback');
+
+            hoursValue.textContent = hours;
+            gradeValue.textContent = predictedGrade.toFixed(2) + '%';
+
+            // Provide feedback based on grade
+            if (predictedGrade >= 90) {
+                feedback.textContent = 'Excellent! Keep up the good work!';
+            } else if (predictedGrade >= 80) {
+                feedback.textContent = 'Great job! You\'re doing well.';
+            } else if (predictedGrade >= 70) {
+                feedback.textContent = 'Good effort! Try studying a bit more.';
+            } else if (predictedGrade >= 60) {
+                feedback.textContent = 'You passed, but consider studying more.';
+            } else {
+                feedback.textContent = 'You might need to study more to pass.';
+            }
+
+            resultDiv.style.display = 'block';
+
+            // Update the graph
+            const graphBar = document.getElementById('graph-bar');
+            const graphText = document.getElementById('graph-text');
+            const percentage = Math.min(100, (hours / 10) * 100);
+
+            graphBar.style.width = `${percentage}%`;
+            graphText.textContent = `${hours} hours → ${predictedGrade.toFixed(2)}%`;
+
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Simulate the linear regression model
+        function calculateGrade(hours) {
+            // This is a simplified version of what your Python model does
+            // In a real application, this would be handled by your Flask backend
+            const baseScore = 50;
+            const scorePerHour = 5;
+            const maxScore = 100;
+
+            let grade = baseScore + (hours * scorePerHour);
+            return Math.min(grade, maxScore);
+        }
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            alert("In a real application, this would toggle between light and dark themes");
+        }
+    </script>
+</body>
+</html>
